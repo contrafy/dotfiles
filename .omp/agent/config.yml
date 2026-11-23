@@ -1,0 +1,17 @@
+modelRoles:
+  default: anthropic/claude-opus-5-5:high
+  smol: anthropic/claude-sonnet-5-5:auto
+  commit: anthropic/claude-haiku-5-5:medium
+  judge: anthropic/claude-fable-5-1:high
+  advisor: anthropic/claude-fable-5-1:high
+symbolPreset: nerd
+composer:
+  shape: box
+theme:
+  dark: titanium
+  light: light
+setupVersion: 3
+dev:
+  autoqaConsent: granted
+claudeResets:
+  autoRedeem: "no"

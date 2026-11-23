@@ -1,0 +1,7 @@
+# This repo is public: never commit credentials.
+.env*
+*.pem
+*.key
+id_*
+# gh writes its oauth token here on machines without a keyring.
+.config/gh/hosts.yml

@@ -2,9 +2,9 @@
 config-file = ?"~/.config/omarchy/current/theme/ghostty.conf"
 
 # Font
-font-family = "JetBrainsMono Nerd Font Mono"
+# font-family = "JetBrainsMono Nerd Font Mono"
 font-style = Regular
-font-size = 10
+font-size = 12
 
 # Window
 window-padding-x = 14
@@ -19,7 +19,7 @@ macos-titlebar-style = tabs
 
 # Cursor styling
 cursor-style = "block"
-cursor-style-blink = false
+cursor-style-blink = true
 shell-integration-features = no-cursor,ssh-terminfo,ssh-env
 
 # Keyboard bindings

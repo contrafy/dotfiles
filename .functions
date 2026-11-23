@@ -1,0 +1,30 @@
+# Sourced after ~/.aliases: aliases inside a function body (`sc` in nsp) expand
+# when the function is defined, so they must exist by then.
+
+# Hands Tern's shell integration to the new shell (see ~/.zshenv); a bare
+# `exec zsh` in a Tern pane loses command lenses.
+function ez { exec env "${__tern_handoff[@]}" zsh }
+
+nsp() {
+  local base_path="/SuiteScripts"
+  local args=()
+  for f in "$@"; do
+    args+=("$base_path/$f")
+  done
+  sc file:upload --paths "${args[@]}"
+}
+
+zd() {
+  if [ $# -eq 0 ]; then
+    builtin cd ~ && return
+  elif [ -d "$1" ]; then
+    builtin cd "$1"
+  else
+    z "$@" && printf "\U000F17A9 " && pwd || echo "Error: Directory not found"
+  fi
+}
+
+# lorem [N]: print N (default 500) random lorem ipsum words
+lorem() {
+  python3 -c "import random,sys;w='lorem ipsum dolor sit amet consectetur adipiscing elit sed do eiusmod tempor incididunt ut labore et dolore magna aliqua enim ad minim veniam quis nostrud exercitation ullamco laboris nisi aliquip ex ea commodo consequat'.split();print(' '.join(random.choices(w,k=int(sys.argv[1]))))" "${1:-500}"
+}
