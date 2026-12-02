@@ -183,6 +183,17 @@ install_vendor_scripts() {
   fi
 }
 
+# git-cow (used by wsnew) ships no release binaries and needs Rust 1.89+,
+# newer than Ubuntu's cargo, so it builds with a rustup toolchain.
+install_git_cow() {
+  [[ -x $BIN/git-cow ]] && return
+  log "git-cow"
+  if [[ ! -x $HOME/.cargo/bin/cargo ]]; then
+    curl -fsSL https://sh.rustup.rs | sh -s -- -y --profile minimal --no-modify-path
+  fi
+  "$HOME/.cargo/bin/cargo" install --locked --root "$HOME/.local" git-cow
+}
+
 # https://github.com/cli/cli/blob/trunk/docs/install_linux.md
 install_gh() {
   dpkg -s gh >/dev/null 2>&1 && return
@@ -247,6 +258,7 @@ main() {
   install_zsh_plugins
   install_release_tools
   install_vendor_scripts
+  install_git_cow
   install_gh
   install_docker
   install_nvim_plugins

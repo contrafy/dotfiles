@@ -28,3 +28,44 @@ zd() {
 lorem() {
   python3 -c "import random,sys;w='lorem ipsum dolor sit amet consectetur adipiscing elit sed do eiusmod tempor incididunt ut labore et dolore magna aliqua enim ad minim veniam quis nostrud exercitation ullamco laboris nisi aliquip ex ea commodo consequat'.split();print(' '.join(random.choices(w,k=int(sys.argv[1]))))" "${1:-500}"
 }
+
+# wsnew BRANCH: run anywhere inside a git repo. Makes a git-cow worktree for
+# BRANCH (an existing local or origin branch, else a new one off origin's default
+# branch) at ~/.worktrees/<repo>/<last part of BRANCH>, and a Tern session BRANCH
+# there: omp on the left, a shell on the right.
+wsnew() {
+  if (( $# != 1 )); then echo "usage: wsnew <branch>" >&2; return 2; fi
+  local name=$1 main
+  # The first entry is the main checkout, whichever worktree this runs in.
+  main=$(git worktree list --porcelain 2>/dev/null | sed -n '1s/^worktree //p')
+  [[ -n $main ]] || { echo "wsnew: not in a git repository" >&2; return 1; }
+  local wt=~/.worktrees/${main:t}/${name##*/}
+  if git -C $main remote get-url origin &>/dev/null; then
+    git -C $main fetch --quiet origin || return
+  fi
+  if git -C $main show-ref --quiet --verify refs/heads/$name ||
+     git -C $main show-ref --quiet --verify refs/remotes/origin/$name; then
+    git -C $main cow add $wt $name || return
+  else
+    local base
+    base=$(git -C $main symbolic-ref --quiet --short refs/remotes/origin/HEAD) || base=HEAD
+    git -C $main cow add -b $name $wt $base || return
+    # Tracking origin's default branch makes `git push` refuse; push.autoSetupRemote sets it on first push.
+    git -C $wt branch --quiet --unset-upstream 2>/dev/null
+  fi
+  # git-cow never copies loose ignored files; -n leaves tracked ones (.env.example) alone.
+  local envs=($main/.env*(N.))
+  (( $#envs )) && cp -n $envs $wt/
+  # node_modules come cloned from the main checkout; this only catches up lockfile changes.
+  local lock
+  for lock in ${(f)"$(git -C $wt ls-files '*bun.lock' '*bun.lockb')"}; do
+    [[ -d $main/${lock:h}/node_modules ]] || continue
+    bun install --cwd $wt/${lock:h} --frozen-lockfile --silent ||
+      echo "wsnew: bun install failed in ${lock:h}" >&2
+  done
+  local left
+  left=$(tern new session $name --cwd $wt --json | jq -re .block) || return
+  tern split $left right --cwd $wt >/dev/null || return
+  tern run $left omp
+  tern focus $left
+}
